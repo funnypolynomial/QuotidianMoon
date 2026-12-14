@@ -380,9 +380,9 @@ static const unsigned long pFont5x6[] PROGMEM =
     // Digits
     FC(FR(_,X,X,X,_),   // 0
        FR(X,_,_,_,X),
-       FR(X,_,_,X,X),
-       FR(X,_,X,_,X),
-       FR(X,X,_,_,X),
+       FR(X,_,_,_,X),
+       FR(X,_,_,_,X),
+       FR(X,_,_,_,X),
        FR(_,X,X,X,_)),
     FC(FR(_,X,X,_,_),   // 1
        FR(X,_,X,_,_),
@@ -414,7 +414,7 @@ static const unsigned long pFont5x6[] PROGMEM =
        FR(_,_,_,_,X),
        FR(_,_,_,_,X),
        FR(X,X,X,X,_)),
-    FC(FR(_,X,X,X,X),   // 6
+    FC(FR(_,X,X,X,_),   // 6
        FR(X,_,_,_,_),
        FR(X,X,X,X,_),
        FR(X,_,_,_,X),
@@ -437,9 +437,15 @@ static const unsigned long pFont5x6[] PROGMEM =
        FR(X,_,_,_,X),
        FR(_,X,X,X,X),
        FR(_,_,_,_,X),
-       FR(X,X,X,X,_)),
+       FR(_,X,X,X,_)),
 /////////////////////
     // Some extras, see pFontExtras
+    FC(FR(_,_,X,_,_),   // !
+       FR(_,_,X,_,_),
+       FR(_,_,X,_,_),
+       FR(_,_,X,_,_),
+       FR(_,_,_,_,_),
+       FR(_,_,X,_,_)),
     FC(FR(_,_,_,X,_),   // (
        FR(_,_,X,_,_),
        FR(_,X,_,_,_),
@@ -490,7 +496,7 @@ static const unsigned long pFont5x6[] PROGMEM =
        FR(_,_,_,_,_)),
     FC(FR(_,X,X,X,_),   // ?
        FR(X,_,_,_,X),
-       FR(X,_,_,X,_),
+       FR(_,_,_,X,_),
        FR(_,_,X,_,_),
        FR(_,_,_,_,_),
        FR(_,_,X,_,_)),
@@ -503,7 +509,7 @@ static const unsigned long pFont5x6[] PROGMEM =
 };
 
 // sequence of extra chars at the end:
-static const char pFontExtras[] PROGMEM = "()+-:@'=?/";
+static const char pFontExtras[] PROGMEM = "!()+-:@'=?/";
 
 uint8_t font5x6_GetRow(char ch, int row)
 {

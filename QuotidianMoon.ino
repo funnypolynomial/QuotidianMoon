@@ -95,12 +95,16 @@
 //   * Pressing SEL toggles the face between Moon, Calendar and Date.
 //   * Holding SET (~3sec) shows a number of informational pages.  SEL steps through them, SET exits.  The pages are:
 //       - Current date and time. If applicable, 'D' or 'S' follows the time, indicating DLS or Std time.
-//       - Days to, and time of, the next New Moon. Omitted if CFG_MOON_IS_APPROX
+//       - Days to, and time of, the next New Moon. Omitted if CFG_MOON_IS_APPROX.
 //       - The current Moon phase, in words.
 //       - The most recent Monitor adjustment (happened this morning). On the top line, the time sunrise/dawn
 //         was detected. On the bottom line the adjustment in minutes, and the time sunset was detected.
 //       - A graph of Monitor intervals showing light/dark, grouped into hours, also minutes into the current interval.
+//       - Uptime in days.
+//       - The last 10 adjustment deltas. +/- "hex" minutes (0..9, A..F *and* G..Z[=35mins]) or '!' if larger, " ?"" if none.
+//         Top-left is most recent.
 //       - The current live LDR reading and if it is classified as light or dark.  The threshold is shown in brackets.
+//       - The splash/credit lines
 //     There is a 30s idle time-out. "None"/"NO CONFIG" is shown if N/A.
 //   * Holding SEL disables the next monitor adjustment.  Useful if ambient light usage means the adjustment will
 //     likely be badly skewed.  Needs to be done before midnight of the night in question.
@@ -135,6 +139,10 @@
 // No AI.  It's about the journey as much as the destination.
 //
 // Mark Wilson, 2026
+//
+// --- UPDATE: December 2026
+// Added 2 info pages: one showing uptime in days, and a second showing the last 10 adjustments, in minutes.
+
 
 void setup() 
 {
@@ -151,7 +159,7 @@ void setup()
   Monitor::Init();
   OLED::Init();
   Config::Init();
-#ifndef DEBUG  
+#ifndef DEBUG
   Config::Splash();
 #endif  
   OLED::On(false);

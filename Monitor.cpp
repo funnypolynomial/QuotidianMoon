@@ -43,6 +43,8 @@ int     _AdjustmentMinutes  = 0;  // how much ATC was shifted
 bool    _Adjusted           = false; // true if adjustment made today
 bool    _NewDay             = false; // redraw the Moon/Calendar
 uint8_t _SkipCtr            = 0;     // if non-zero skip adjustment
+int16_t _UptimeDays         = 0;     // days running
+char    _Adjustments[10];            // last 10 adjustments
 
 // 24 hours of interval stats, 1 bit/interval, 1/0=light/dark
 // ls bit of ls byte is most recent
@@ -96,6 +98,7 @@ void AppendInterval(bool light)
 void MidnightCallback()
 {
   // Call-back from ATC at midnight, clear variables to indicate not adjustment yet
+  // Update stats
   _Adjusted = false;
   _DawnAtMinutes = 0;
   _AdjustmentMinutes = 0;
@@ -103,6 +106,10 @@ void MidnightCallback()
   _NewDay = true;
   if (_SkipCtr)
     _SkipCtr--;
+
+  _UptimeDays++;
+  ::memmove(_Adjustments + 1, _Adjustments, sizeof(_Adjustments) - 1);
+  *_Adjustments = kNoAdjustment;
 }
 
 void Init()
@@ -123,6 +130,8 @@ void Init()
   ::memset(_PrevIntervalStats, 0, sizeof(_PrevIntervalStats));
   _TotalIntervals = 0;
   _CurrentIntervalStats = 0;
+  _UptimeDays = 0;
+  ::memset(_Adjustments, kNoAdjustment, sizeof(_Adjustments));
 }
 
 void Loop()
@@ -169,6 +178,16 @@ void Loop()
             _NightTotalMinutes = TotalDarkMinutes;
             _AdjustmentMinutes = AdjustmentDeltaMinutes;
             _Adjusted = ATC::Adjust(MinutesPastMidnight);
+
+            if (_Adjusted)
+            {
+              char adj = _AdjustmentMinutes;
+              if (_AdjustmentMinutes >= 0 && _AdjustmentMinutes >= kMaxAdjustment)
+                  adj = kMaxAdjustment;
+              else if (_AdjustmentMinutes < 0 && _AdjustmentMinutes <= -kMaxAdjustment)
+                  adj = -kMaxAdjustment;
+              *_Adjustments = adj;
+            }
           }
         }
         _DarkIntervals = 0; // restart

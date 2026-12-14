@@ -20,4 +20,10 @@ namespace Monitor
   extern int     _DawnAtMinutes;
   extern int     _AdjustmentMinutes;
   extern bool    _NewDay;
+  extern int16_t _UptimeDays;
+
+  // See Config::DisplayDeltasPage
+  const char     kNoAdjustment  = 127; // value indicating none
+  const char     kMaxAdjustment = 36;  // 1 more than largest value we can display ('Z')
+  extern char    _Adjustments[10];
 }

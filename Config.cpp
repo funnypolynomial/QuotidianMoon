@@ -28,7 +28,7 @@ const char* MSTR_StrN(const char* multiStr, uint8_t n)
 
 namespace Config
 {
-const int kStepMinutes = 5; // set time to nearest 5
+const int kStepMinutes  = 5; // set time to nearest 5
 const int kEEPROMSigIdx = 0; // idx of first byte of config block
 const uint32_t kEEPROMSignature = 0x51754D6FUL;  // "QuMo" // DWORD at EEPROM[0] to show values are present
 const uint32_t kBlinkIntervalMS = 500UL;    // blink value 0.5s
@@ -36,7 +36,7 @@ const uint32_t kIdleIntervalMS  = 30000UL;  // bail if idle 30s
 const uint32_t kButtonHeldMS    = 3000UL;   // hold duration 3s
 uint32_t _NewMoonReferenceSeconds = 0;
 bool     _MonitorOn = true;
-uint8_t _Face = 0;  // 0/1/2 = Moon/Calendar/Date
+uint8_t  _Face = 0;  // 0/1/2 = Moon/Calendar/Date
 
 char LineBuffer[OLEDText::kCharsPerLine + 1];
 
@@ -54,8 +54,8 @@ const char pDatePrompts[] PROGMEM = MSTR("Year") MSTR("Month") MSTR("Date") MSTR
 const char pMonthLongNames[] PROGMEM = MSTR("January") MSTR("February") MSTR("March") MSTR("April") MSTR("May") MSTR("June") MSTR("July") MSTR("August") MSTR("September") MSTR("October") MSTR("November") MSTR("December");
 const char pDayShortNames[] PROGMEM  = MSTR("Sun") MSTR("Mon") MSTR("Tue") MSTR("Wed") MSTR("Thu") MSTR("Fri") MSTR("Sat");
 const char pMoonPrompts[] PROGMEM    = MSTR("New in") MSTR("New at hr")  MSTR("New at min");
-const char pDaysSuffix[] PROGMEM = MSTR(" days");
-const char pYearPrefix[] PROGMEM = MSTR("'");
+const char pDaysSuffix[] PROGMEM = " days";
+const char pYearPrefix[] PROGMEM = "'";
 const char pDateExtras[] PROGMEM = MSTR(" ") MSTR(" '") MSTR(":") MSTR("S") MSTR("D") MSTR("??:??");
 const char pSplashLines0[] PROGMEM  = MSTR("Quotidian") MSTR("MEW fecit") MSTR("SET:Config") MSTR("SEL:Face");
 const char pSplashLines1[] PROGMEM  = MSTR("Moon")      MSTR("MMXXVI")    MSTR("Held:View")  MSTR("Held:Skip");
@@ -67,6 +67,7 @@ const char pNoConfigStr[] PROGMEM = "NO CONFIG";
 const char pBusyStr[] PROGMEM = "busy";
 const char pMonitorStr[] PROGMEM = "Monitor";
 const char pSkipAdjStr[] PROGMEM = MSTR("(Skipping") MSTR("(Doing") MSTR("next adj)");
+const char pUptimeString[] PROGMEM = "Uptime";
 const char pEmptyStr[] PROGMEM = "";
 
 bool Menu(const char* pPrompt, uint8_t& value, uint8_t min, uint8_t max, const char* pValueMSTR, uint8_t inc = 1, void (*pCallback)(uint8_t) = NULL)
@@ -352,22 +353,22 @@ void Splash()
 void ITOA(uint8_t i, char pad, char* pBuff)
 {
   // appends i as two-digit number, padded with pad
-  char num[3];
-  num[0] = (i < 10)?pad:('0' + i / 10);
-  num[1] = '0' + i % 10;
-  num[2] = 0;
-  strcat(pBuff, num);
+  char* pNum = pBuff + strlen(pBuff);
+  *pNum++ = (i < 10)?pad:('0' + i / 10);
+  *pNum++ = '0' + i % 10;
+  *pNum = 0;
 }
 
-#ifdef CFG_MOON_IS_APPROX
-enum tPages {eDateTimePage, ePhasePage, eAdjustPage, eMonitorPage, eLDRPage, eTitlePage, eCreditPage, eLastPage};
-#else
-enum tPages {eDateTimePage, eMoonPage, ePhasePage, eAdjustPage, eMonitorPage, eLDRPage, eTitlePage, eCreditPage, eLastPage};
-#endif
+enum tPages {eDateTimePage, 
+#ifndef CFG_MOON_IS_APPROX
+             eMoonPage, 
+#endif             
+             ePhasePage, eAdjustPage, eMonitorPage, eUptimePage, eDeltasPage, eLDRPage, eTitlePage, eCreditPage, eLastPage};
 const uint8_t kBarWidth = 2;
-// live updates are decimated, let's time colon blink, makes buttons more responsive
+// live updates are decimated, lets time colon blink, makes buttons more responsive
 uint16_t pageDisplayCtr = 0;
 bool blinkPage = false;
+char buff[16];
 
 void DisplayPageScrollBar(uint8_t page)
 {
@@ -396,7 +397,6 @@ void DisplayDateTimePage()
   //   Mmm dd 'YY
   //   Dd hh:mm X   X is D/S for DLS/Std
   // Colon blinks
-  char buff[16];
   ATC::Loop();
   ::strcpy_P(buff, MSTR_StrN(pMonthLongNames, ATC::_Month - 1));
   buff[3] = 0; // truncate
@@ -437,7 +437,6 @@ void DisplayMoonPage()
   //   No config
   if (_NewMoonReferenceSeconds && ATC::_TimeSet)
   {
-    char buff[16];
     int d, h, m;
     Moon::CalcNextNewMoon(ATC::_Year, ATC::_Month, ATC::_Date, d, h, m);
     ::strcpy_P(buff, pMoonLines);
@@ -500,7 +499,6 @@ void DisplayAdjustPage()
   else if (Monitor::_Adjusted)
   {
     int hh, mm;
-    char buff[16];
     ::strcpy_P(buff, pAdjustStrings); // Adj@
     // sunrise
     Calendar::MinutesToTime(Monitor::_DawnAtMinutes, hh, mm);
@@ -539,7 +537,6 @@ void DisplayMonitorPage()
   // Light/Dark in current interval, and averages of last 24h of intervals.
   // '|' is light, '.' is dark, checkerboard is N/A
   // Left is most recent.
-  char buff[16];
   int ReadingsIntoInterval, IntervalsPerHour, TotalIntervals, TotalReadingsPerInterval;
   Monitor::IntervalStats(ReadingsIntoInterval, IntervalsPerHour, TotalIntervals, TotalReadingsPerInterval);
   ::strcpy_P(buff, pMonitorStr);
@@ -580,6 +577,59 @@ void DisplayMonitorPage()
   }
 }
 
+void DisplayUptimePage()
+{
+  // Days running
+  //   0123456789
+  //   Uptime
+  //   NNNNN days
+  OLEDText::DisplayLine(pUptimeString, 0, true);
+  ::itoa(Monitor::_UptimeDays, buff, 10);
+  ::strcat_P(buff, pDaysSuffix);
+  OLEDText::DisplayLine(buff, 1, false);
+}
+
+void DisplayDeltasPage()
+{
+  // Last 10 adjustments
+  //   0123456789
+  //   sXsXsXsXsX
+  //   sXsXsXsXsX
+  //   s=+/-, X=adjustment minutes in hex (and beyond:"+Z" is +35min), '!' if > 35min, " ?" if NA
+  //   top=left is most recent
+  char* ptr = buff;
+  for (int i = 0; i < 10; i++)
+  {
+    char adj = Monitor::_Adjustments[i];
+    if (adj == Monitor::kNoAdjustment)
+    {
+      *ptr++ = ' ';
+      *ptr = '?';
+    }
+    else
+    {
+      *ptr++ = (adj >= 0)?'+':'-';
+      if (adj < 0)
+        adj = -adj;
+      if (adj < 10)
+        *ptr = '0' + adj;
+      else if (adj < Monitor::kMaxAdjustment)
+        *ptr = 'A' + adj - 10;
+      else
+        *ptr = '!';
+    }
+    ptr++;
+    *ptr = 0;
+    if (i == 4)
+    {
+      OLEDText::DisplayLine(buff, 0, false);
+      ptr = buff;
+    }
+    else if (i == 9)
+      OLEDText::DisplayLine(buff, 1, false);
+  }
+}
+
 void DisplayLDRPage()
 {
   // LDR, live
@@ -588,7 +638,6 @@ void DisplayLDRPage()
   //   nnnn=Day   nnnn is the raw LDR reading
   // or
   //   nnnn=Night
-  char buff[16];
   ::strcpy_P(buff, pLDRStrings);
   ::itoa(CFG_MON_LDR_THRESHOLD, buff + ::strlen(buff), 10);
   ::strcat_P(buff, MSTR_StrN(pLDRStrings, 1));
@@ -654,6 +703,12 @@ void DisplayPages()
           break;
         case eMonitorPage:
           DisplayMonitorPage();
+          break;
+        case eUptimePage:
+          DisplayUptimePage();
+          break;
+        case eDeltasPage:
+          DisplayDeltasPage();
           break;
         case eLDRPage:
           if (!pageDisplayCtr)

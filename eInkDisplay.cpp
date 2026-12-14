@@ -37,7 +37,7 @@ void Init()
   pinMode(PIN_DISPLAY_CS,   OUTPUT);
   pinMode(PIN_DISPLAY_RST,  OUTPUT);
   pinMode(PIN_DISPLAY_DC,   OUTPUT);
-  pinMode(PIN_DISPLAY_BUSY, INPUT); 
+  pinMode(PIN_DISPLAY_BUSY, INPUT);
   SPI.begin();
   SPI.beginTransaction(SPISettings(2000000, MSBFIRST, SPI_MODE0));
   
